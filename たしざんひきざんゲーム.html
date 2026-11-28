@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>たしざん・ひきざんゲーム</title>
+<style>
+:root{--ink:#55456f;--pink:#ff8db3;--yellow:#ffd968;--blue:#8bd9ed;--green:#8cddb2;--purple:#bca0f4}
+*{box-sizing:border-box} body{margin:0;min-height:100vh;min-height:100svh;font-family:"Hiragino Maru Gothic ProN","Yu Gothic",Meiryo,sans-serif;color:var(--ink);background:linear-gradient(135deg,#fff4d6,#ffe6ef 48%,#e4f7ff);display:grid;place-items:center;padding:16px;overflow-x:hidden}
+.sparkle{position:fixed;font-size:clamp(18px,4vw,34px);opacity:.65;pointer-events:none;animation:float 4s ease-in-out infinite}.s1{left:6%;top:9%}.s2{right:8%;top:18%;animation-delay:1s}.s3{left:11%;bottom:12%;animation-delay:2s}.s4{right:12%;bottom:9%;animation-delay:.5s}@keyframes float{50%{transform:translateY(-12px) rotate(12deg)}}
+main{width:min(760px,100%);background:#ffffffeb;border:5px solid #fff;border-radius:32px;box-shadow:0 14px 40px #866b9d2b;padding:clamp(20px,5vw,42px);text-align:center;position:relative;overflow:hidden}
+h1{font-size:clamp(27px,6vw,46px);margin:0 0 8px;color:#855cc2;letter-spacing:.04em}.subtitle{font-size:clamp(15px,3vw,19px);margin:0 0 24px;color:#806e91}.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}.badge{background:#fff2b9;border-radius:999px;padding:9px 16px;font-size:clamp(14px,3vw,18px);font-weight:bold}.progress{display:flex;gap:7px}.dot{width:14px;height:14px;border-radius:50%;background:#eadff4}.dot.done{background:#ffc94f}.question{background:#fff8e8;border:3px dashed #ffd979;border-radius:26px;padding:clamp(22px,6vw,42px) 12px;margin:12px 0 22px;font-size:clamp(48px,12vw,82px);font-weight:900;letter-spacing:.04em;color:#594873;line-height:1.15}.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.choice{min-height:74px;border:0;border-radius:22px;font:900 clamp(30px,7vw,44px) inherit;color:#594873;cursor:pointer;box-shadow:0 6px 0 #00000012;transition:transform .12s,filter .12s;touch-action:manipulation}.choice:hover{filter:brightness(1.04);transform:translateY(-2px)}.choice:active{transform:translateY(3px);box-shadow:0 2px 0 #00000012}.choice:nth-child(4n+1){background:#ffd8e5}.choice:nth-child(4n+2){background:#c9f1dc}.choice:nth-child(4n+3){background:#cdeeff}.choice:nth-child(4n){background:#e3d6ff}.choice:disabled{cursor:default;opacity:.75}
+.message{min-height:38px;margin:16px 0 0;font-size:clamp(19px,4vw,25px);font-weight:900;color:#e779a0}.message.good{color:#57ad7e}.small{font-size:clamp(18px,4vw,22px);color:#9585a5;margin:6px 0 0}.overlay{position:absolute;inset:0;background:#fffaf1ed;display:grid;place-items:center;z-index:3;padding:20px;opacity:0;visibility:hidden;transition:opacity .2s}.overlay.show{opacity:1;visibility:visible}.seal{font-size:clamp(92px,25vw,170px);color:#ff6d91;text-shadow:3px 4px 0 #ffcc58,6px 7px 0 #fff;line-height:1;animation:stamp .65s cubic-bezier(.2,1.6,.5,1) both}.overlay-text{font-size:clamp(27px,7vw,48px);font-weight:1000;color:#e45f8d;margin-top:12px;animation:pop .45s .25s both}@keyframes stamp{from{transform:scale(0) rotate(-35deg)}to{transform:scale(1) rotate(-8deg)}}@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.7)}to{opacity:1;transform:translateY(0) scale(1)}}
+.end-title{font-size:clamp(31px,7vw,52px);color:#855cc2;margin:0 0 4px}.medals{font-size:clamp(32px,9vw,58px);margin:8px}.score{font-weight:900;font-size:clamp(23px,5vw,34px);margin:8px}.again{border:0;border-radius:999px;background:#ff8db3;color:#fff;font:900 clamp(19px,4vw,24px) inherit;padding:16px 28px;margin-top:14px;cursor:pointer;box-shadow:0 5px 0 #dd6791;touch-action:manipulation}.again:active{transform:translateY(3px);box-shadow:0 2px 0 #dd6791}.hidden{display:none!important}.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}.confetti i{position:absolute;top:-20px;width:12px;height:18px;border-radius:4px;animation:fall 1.6s ease-in forwards}@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.2}}
+@media(min-width:600px){.choices{gap:16px}.choice{min-height:88px}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<span class="sparkle s1">⭐</span><span class="sparkle s2">🌼</span><span class="sparkle s3">✨</span><span class="sparkle s4">🌈</span>
+<main aria-live="polite">
+<div id="game">
+<h1>たしざん・ひきざん</h1><p class="subtitle">5もんに ちょうせんしよう！</p>
+<div class="topline"><span class="badge" id="count">1 / 5 もんめ</span><div class="progress" id="progress"></div></div>
+<div class="question" id="question">3 ＋ 4 ＝ ?</div>
+<div class="choices" id="choices"></div><p class="message" id="message" aria-live="assertive"></p><p class="small">こたえを ひとつ おしてね</p>
+</div>
+<section class="overlay" id="correct" aria-hidden="true"><div><div class="seal">はなまる</div><div class="overlay-text">せいかい！</div></div></section>
+<section class="overlay" id="finish" aria-hidden="true"><div><h2 class="end-title">よくできました！</h2><div class="medals" id="medals"></div><div class="score" id="score"></div><button class="again" id="again">もういちど あそぶ</button></div><div class="confetti" id="confetti"></div></section>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);let questions=[],index=0,score=0,locked=false,tries=0,audio=null;
+const cheer=['おしい！','もういちど かんがえてみよう','あとすこし！'];
+function sound(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!audio)audio=new C();if(audio.state==='suspended')audio.resume();const now=audio.currentTime;[[659,0],[784,.11],[988,.22],[1318,.34]].forEach(([hz,delay])=>{const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(.0001,now+delay);g.gain.exponentialRampToValueAtTime(.18,now+delay+.025);g.gain.exponentialRampToValueAtTime(.0001,now+delay+.22);o.connect(g);g.connect(audio.destination);o.start(now+delay);o.stop(now+delay+.23)})}catch(e){}}
+function makeQuestions(){const pool=[];for(let x=0;x<=20;x++)for(let y=0;y<=20-x;y++)pool.push({a:x,b:y,op:'＋',answer:x+y,key:`${x}+${y}`});for(let x=0;x<=20;x++)for(let y=0;y<=x;y++)pool.push({a:x,b:y,op:'−',answer:x-y,key:`${x}-${y}`});const seen=new Set(),out=[];while(out.length<5){const q=pool[Math.floor(Math.random()*pool.length)];if(!seen.has(q.key)){seen.add(q.key);out.push(q)}}return out}
+function choicesFor(answer){const s=new Set([answer]);while(s.size<4){let n;if(Math.random()<.72)n=answer+Math.floor(Math.random()*9)-4;else n=Math.floor(Math.random()*21);if(n>=0&&n<=20)s.add(n)}return [...s].sort(()=>Math.random()-.5)}
+function render(){locked=false;tries=0;$('count').textContent=`${index+1} / 5 もんめ`;$('progress').innerHTML=Array.from({length:5},(_,i)=>`<span class="dot ${i<index?'done':''}"></span>`).join('');const q=questions[index];$('question').textContent=`${q.a} ${q.op} ${q.b} ＝ ?`;$('message').textContent='';$('message').className='message';$('choices').innerHTML='';choicesFor(q.answer).forEach(n=>{const b=document.createElement('button');b.className='choice';b.textContent=n;b.setAttribute('aria-label',`${n}`);b.addEventListener('click',()=>answer(n));$('choices').appendChild(b)})}
+function nextQuestion(){index++;if(index<5)render();else finish()}
+function answer(n){if(locked)return;const q=questions[index];if(n!==q.answer){tries++;if(tries===1){$('message').textContent=cheer[Math.floor(Math.random()*cheer.length)];$('message').className='message';return}locked=true;$('message').textContent='つぎの もんだいへ すすもう！';document.querySelectorAll('.choice').forEach(b=>b.disabled=true);setTimeout(nextQuestion,850);return}locked=true;score++;$('message').textContent='';document.querySelectorAll('.choice').forEach(b=>b.disabled=true);sound();const o=$('correct');o.classList.add('show');o.setAttribute('aria-hidden','false');setTimeout(()=>{o.classList.remove('show');o.setAttribute('aria-hidden','true');nextQuestion()},1050)}
+function finish(){ $('game').classList.add('hidden');$('score').textContent=`5もんのうち ${score}もん せいかい！`;$('medals').textContent=score===5?'🏆 ⭐ 🏆':score>=3?'🥇 ⭐ 🥇':score>0?'🌟 🌼 🌟':'🌼 ⭐ 🌼';const f=$('confetti');f.innerHTML='';if(score>=3)for(let i=0;i<34;i++){const p=document.createElement('i');p.style.left=Math.random()*100+'%';p.style.background=['#ff8db3','#ffd968','#8bd9ed','#8cddb2','#bca0f4'][i%5];p.style.animationDelay=Math.random()*.7+'s';p.style.transform=`rotate(${Math.random()*180}deg)`;f.appendChild(p)}const o=$('finish');o.classList.add('show');o.setAttribute('aria-hidden','false')}
+function start(){questions=makeQuestions();index=0;score=0;$('game').classList.remove('hidden');const o=$('finish');o.classList.remove('show');o.setAttribute('aria-hidden','true');render()}$('again').addEventListener('click',start);start();
+})();
+</script>
+</body>
+</html>
